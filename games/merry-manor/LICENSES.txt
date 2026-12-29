@@ -1,0 +1,7 @@
+Merry Manor
+Produced by Jack Orville Rose Jr 2026
+
+Everything you see and hear is made in code: the scenes, the characters, the lights, the textures in tex/ (painted by tools/gen_tex.py) and the music box. The carols are old enough to be in the public domain.
+
+vendor/three/   three.js 0.170, MIT License. See vendor/three/LICENSE.
+fonts/          Mountains of Christmas, by Tart Workshop. Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0

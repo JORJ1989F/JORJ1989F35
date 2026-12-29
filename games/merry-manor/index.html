@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Merry Manor — Christmas Light Walk-Through</title>
+<meta name="claude:search" content="Merry Manor is a 3D Christmas light and inflatable walk-through you explore in first person, built like a haunted house but for Christmas. Walk or take an automatic tour through eighteen scenes, from a decorated front yard, a rainbow light tunnel and a ballroom of giant inflatables to reindeer stables, a toy soldier parade, a steam train station, a beach, outer space, a theatre, rooftops, a carnival and a lake of floating lanterns. Renders up to 4K with glowing lights, falling snow and music-box carols. Also called a Christmas light show, holiday lights tour or winter wonderland walking simulator.">
+<!-- Merry Manor. Produced by Jack Orville Rose Jr -->
+<link rel="icon" href="art/icon.png">
+<style>
+  @font-face { font-family:"Mountains of Christmas"; font-weight:700; font-display:swap; src:url(fonts/mountains-of-christmas-latin-700-normal.woff2) format("woff2"); }
+  :root { --ink:#f6efe4; --dim:#b9b3c4; --panel:rgba(12,10,22,.86); --line:rgba(255,255,255,.14); --red:#e8243c; --green:#2fd06a; --gold:#ffcf5a; --fest:"Mountains of Christmas", Georgia, serif; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; overflow:hidden; background:#03040a; color:var(--ink); font:15px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; touch-action:none; user-select:none; -webkit-user-select:none; }
+  button { font:inherit; color:inherit; cursor:pointer; }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/build/three.module.min.js", "three/addons/": "./vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+
+<style>
+  #c { position:fixed; inset:0; width:100%; height:100%; display:block; outline:none; }
+  #fade { position:fixed; inset:0; background:#000; opacity:0; pointer-events:none; transition:opacity 1.4s; }
+  #loading { position:fixed; inset:0; display:grid; place-items:center; background:#03040a; font:700 34px var(--fest); color:var(--gold); text-align:center; padding:24px; transition:opacity .8s; }
+  #loading small { display:block; font:14px system-ui, sans-serif; color:var(--dim); margin-top:10px; }
+</style>
+<canvas id="c" tabindex="0" aria-label="Merry Manor 3D Christmas light walk-through"></canvas>
+<div id="fade"></div>
+
+<style>
+  #card { position:fixed; left:50%; bottom:13vh; transform:translateX(-50%); text-align:center; pointer-events:none; opacity:0; transition:opacity .7s; text-shadow:0 2px 18px #000, 0 0 3px #000; width:min(92vw, 760px); }
+  #card.show { opacity:1; }
+  #card .n { font-size:12px; letter-spacing:.28em; text-transform:uppercase; color:var(--dim); }
+  #card .t { font:700 clamp(34px, 6.4vw, 68px)/1.05 var(--fest); margin:2px 0 4px; }
+  #card .s { font-style:italic; font-family:Georgia, serif; font-size:clamp(14px, 2vw, 18px); color:#efe6d6; }
+  #hint { position:fixed; left:50%; bottom:max(18px, env(safe-area-inset-bottom)); transform:translateX(-50%); padding:8px 16px; border-radius:999px; background:rgba(8,8,16,.6); border:1px solid var(--line); font-size:13px; color:#e9e2d6; pointer-events:none; transition:opacity 1s; white-space:nowrap; max-width:94vw; overflow:hidden; text-overflow:ellipsis; }
+  #hint b { color:var(--gold); font-weight:600; }
+  #map { position:fixed; right:14px; bottom:14px; width:76px; height:186px; opacity:.9; cursor:pointer; filter:drop-shadow(0 2px 8px #000); }
+  #btns { position:fixed; left:14px; bottom:14px; display:flex; gap:10px; }
+  #btns button { width:46px; height:46px; border-radius:50%; background:rgba(8,8,16,.6); border:1px solid var(--line); font-size:18px; display:grid; place-items:center; }
+  #btns button:hover { background:rgba(40,36,60,.8); }
+  #btns button.on { border-color:var(--gold); color:var(--gold); }
+  #stick { position:fixed; width:120px; height:120px; margin:-60px 0 0 -60px; border-radius:50%; border:2px solid rgba(255,255,255,.25); background:rgba(255,255,255,.06); display:none; pointer-events:none; }
+  #stick i { position:absolute; left:50%; top:50%; width:52px; height:52px; margin:-26px; border-radius:50%; background:rgba(255,255,255,.3); }
+</style>
+<div id="card"><div class="n"></div><div class="t"></div><div class="s"></div></div>
+<div id="hint"></div>
+<canvas id="map" title="Map (M)"></canvas>
+<div id="btns"><button id="bMenu" title="Menu (Esc)" aria-label="Menu">☰</button><button id="bTour" title="Sleigh-ride tour (T)" aria-label="Toggle tour">▶</button></div>
+<div id="stick"><i></i></div>
+
+<style>
+  #pause { position:fixed; inset:0; display:none; place-items:center; background:rgba(3,4,10,.55); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); padding:14px; touch-action:auto; }
+  #pause.open { display:grid; }
+  .panel { width:min(560px, 100%); max-height:100%; overflow:auto; background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:22px 22px 16px; box-shadow:0 20px 80px #000; }
+  .panel h1 { font:700 46px/1 var(--fest); margin:0; text-align:center; color:#ff4658; text-shadow:0 0 22px rgba(255,60,80,.55); }
+  .panel .sub { text-align:center; color:var(--dim); margin:4px 0 16px; font-style:italic; font-family:Georgia, serif; }
+  .row { display:flex; align-items:center; gap:12px; margin:10px 0; }
+  .row > label { flex:0 0 116px; color:var(--dim); font-size:13px; }
+  .row input[type=range] { flex:1; accent-color:var(--gold); height:28px; }
+  .big { display:flex; gap:10px; margin-bottom:14px; }
+  .big button { flex:1; padding:13px 10px; border-radius:12px; border:1px solid var(--line); background:rgba(255,255,255,.07); font-weight:600; }
+  .big button.go { background:linear-gradient(#f0364c, #b8162c); border-color:#ff7786; }
+  .big button:hover, .seg button:hover, .jump button:hover { filter:brightness(1.25); }
+  .seg { flex:1; display:flex; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .seg button { flex:1; padding:8px 2px; border:0; background:transparent; font-size:13px; border-left:1px solid var(--line); }
+  .seg button:first-child { border-left:0; }
+  .seg button.on { background:var(--gold); color:#1a1206; font-weight:700; }
+  #resNote { font-size:12px; color:var(--dim); margin:-4px 0 6px 128px; }
+  .jump { display:grid; grid-template-columns:repeat(2, 1fr); gap:6px; margin:8px 0 4px; }
+  .jump button { text-align:left; padding:9px 12px; border-radius:10px; border:1px solid var(--line); background:rgba(255,255,255,.05); font-size:13.5px; }
+  .jump button span { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:8px; }
+  .panel h2 { font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--dim); margin:18px 0 4px; font-weight:600; }
+  .keys { font-size:12.5px; color:var(--dim); margin-top:12px; line-height:1.7; }
+  .keys kbd { background:rgba(255,255,255,.1); border:1px solid var(--line); border-radius:5px; padding:1px 6px; font:inherit; color:var(--ink); }
+  .credit { text-align:center; margin-top:14px; font:700 20px var(--fest); color:var(--gold); }
+  .chk { display:flex; align-items:center; gap:8px; font-size:13.5px; }
+  .chk input { width:18px; height:18px; accent-color:var(--gold); }
+  .row > label.chk { flex:1; color:var(--ink); font-size:13.5px; }
+  .mini { padding:7px 14px; border-radius:9px; border:1px solid var(--line); background:rgba(255,255,255,.07); white-space:nowrap; }
+  @media (max-width:640px) {
+    .row > label { flex-basis:84px; } #resNote { margin-left:96px; } .panel { padding:18px 14px 14px; } .panel h1 { font-size:38px; } .jump button { font-size:12.5px; padding:8px 9px; }
+    #hint { bottom:72px; white-space:normal; text-align:center; border-radius:14px; width:max-content; max-width:calc(100vw - 150px); }
+    #map { width:57px; height:140px; } #card { bottom:27vh; }
+  }
+</style>
+<div id="pause" role="dialog" aria-label="Menu">
+  <div class="panel">
+    <h1>Merry Manor</h1>
+    <div class="sub">A walk-through of lights and inflatables. Enter if you dare… to be jolly.</div>
+    <div class="big"><button id="mResume" class="go">Keep walking</button><button id="mTour">Take the sleigh-ride tour</button><button id="mReset">Restart the show</button></div>
+    <div class="row"><label>Resolution</label><div class="seg" id="segQ"><button data-q="auto">Auto</button><button data-q="2160">4K</button><button data-q="1440">1440p</button><button data-q="1080">1080p</button><button data-q="720">720p</button></div></div>
+    <div id="resNote"></div>
+    <div class="row"><label for="sGlow">Light glow</label><input id="sGlow" type="range" min="0" max="1.6" step="0.05"></div>
+    <div class="row"><label for="sMusic">Music</label><input id="sMusic" type="range" min="0" max="1" step="0.05"></div>
+    <div class="row"><label for="sSfx">Sounds</label><input id="sSfx" type="range" min="0" max="1" step="0.05"></div>
+    <div class="row"><label for="sLook">Look speed</label><input id="sLook" type="range" min="0.3" max="2.5" step="0.05"></div>
+    <div class="row"><label>Display</label><button id="mFull" class="mini">Full screen</button><label class="chk" title="Slower twinkle and chase, no beat pulse"><input id="cCalm" type="checkbox"> Calm lights</label></div>
+    <div class="row"><label>Realism</label><label class="chk" title="Turn off on a slower device"><input id="cReal" type="checkbox"> Moonlight shadows and live reflections</label></div>
+    <h2>Jump to a scene</h2>
+    <div class="jump" id="jump"></div>
+    <div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk · <kbd>Shift</kbd> hurry · mouse to look · <kbd>T</kbd> tour · <kbd>M</kbd> map · <kbd>F</kbd> full screen · <kbd>Esc</kbd> menu<br>Touch: drag the left side to walk, the right side to look. Controllers work too: sticks to move and look, Start for this menu.</div>
+    <div class="big" style="margin:14px 0 0"><button id="mLib" hidden>Back to the library</button></div>
+    <div class="credit">Produced by Jack Orville Rose Jr</div>
+  </div>
+</div>
+
+<div id="loading"><div>Stringing the lights…<small>untangling about 77,000 bulbs</small></div></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
