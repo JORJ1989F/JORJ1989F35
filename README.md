@@ -1,12 +1,12 @@
 # JORJ1989F35: Merry Manor
 
-**Merry Manor**. A haunted house, but for Christmas lights. Take the sleigh-ride tour or get off and walk through eighteen scenes of lights, inflatables and moving displays.
+**Merry Manor**. A haunted house, but for Christmas lights. Take the sleigh-ride tour, about five and a half minutes, or get off and walk through eighteen scenes of lights, inflatables and moving displays.
 
 - Eighteen scenes, from the front yard to a lake of sky lanterns
 - About 77,000 bulbs that twinkle, chase and come on as you walk in
-- Blow-up Santas, snowmen, penguins and reindeer that inflate when you arrive
+- Blow-up Santas, snowmen, penguins, bears and reindeer, and a ballroom where they inflate as you walk in
 - A steam train, a carousel, a toy soldier parade, a rocket sleigh and a puppet theatre, all moving
-- A music box with a different old carol in every scene
+- A music box with an old carol or tune for every scene
 - Keyboard and mouse, controller or touch
 - Draws at up to 4K, with moonlight shadows and live reflections you can switch off
 
